@@ -27,9 +27,9 @@ jobs:
     uses: Razee4315/coldframe/.github/workflows/render.yml@v1
     with:
       composition: ${{ inputs.composition || 'HD720' }}
-      chunks: ${{ fromJSON(inputs.chunks || '8') }}
+      chunks: ${{ fromJSON(inputs.chunks || '20') }}
       props: ${{ inputs.props || '{}' }}
-      output-name: ${{ inputs.output-name || 'airport-exit-cloud' }}
+      output-name: ${{ inputs.output-name || 'airport-full-cloud' }}
       min-frames-per-chunk: 10
       # project-dir: .        # folder with package.json, if not the repo root
       # gl: swangle           # WebGL on CPU runners; "angle" or "egl" if you know better
