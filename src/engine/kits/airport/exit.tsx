@@ -23,8 +23,12 @@ import {delayRender, continueRender, staticFile} from 'remotion';
 // Cloud Atlas HDRI (CC0 sky, ~/workspace/cloud-atlas-test) as scene environment/IBL;
 // the gradient sky plane stays as the visible sky through the glass (HDRI lower half is ocean).
 
-const fetchB64 = async (path: string): Promise<ArrayBuffer> => {
-  const txt = await (await fetch(staticFile(path))).text();
+const fetchB64 = async (path: string, parts = 0): Promise<ArrayBuffer> => {
+  // Large assets are split into .partN text files (GitHub connector request-size limit).
+  const txt = parts > 0
+    ? (await Promise.all(Array.from({length: parts}, async (_, i) =>
+        (await fetch(staticFile(`${path}.part${i}`))).text()))).join('')
+    : await (await fetch(staticFile(path))).text();
   const bin = atob(txt.trim()); const buf = new Uint8Array(bin.length);
   for (let i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i);
   return buf.buffer;
@@ -39,7 +43,7 @@ const HdriEnv: React.FC = () => {
   React.useEffect(() => {
     gl.localClippingEnabled = true; // Sculta shutter is clipped behind the header (v6 merge)
     if (!h || _envDone) return; _envDone = true;
-    fetchB64('airport/airport-midday.hdr.b64').then((buf) => {
+    fetchB64('airport/airport-midday.hdr.b64', 5).then((buf) => {
       const parsed:any = new RGBELoader().parse(buf);
       const tex:any = new THREE.DataTexture(parsed.data, parsed.width, parsed.height, parsed.format, parsed.type);
       tex.mapping = THREE.EquirectangularReflectionMapping; tex.needsUpdate = true;
